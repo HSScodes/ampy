@@ -1,0 +1,75 @@
+[package]
+name = "ampy-companion"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# The companion is a library so the Android build produces a shared object the
+# native activity loads; the desktop build also exposes a thin binary.
+[lib]
+name = "ampy_companion"
+crate-type = ["lib", "cdylib"]
+
+# Bin uses a distinct name from the cdylib to avoid a Windows .pdb collision.
+[[bin]]
+name = "ampy-companion"
+path = "src/main.rs"
+
+[dependencies]
+ampy-ui = { path = "../ui" }
+ampy-sensors = { path = "../sensors" }
+winit.workspace = true
+wgpu.workspace = true
+bytemuck.workspace = true
+pollster.workspace = true
+log.workspace = true
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+env_logger.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+android-activity.workspace = true
+android_logger = "0.14"
+
+# cargo-apk packaging (`cargo install cargo-apk`; `cargo apk build -p ampy-companion`).
+# Application id must match companion::COMPANION_PACKAGE so the PC can auto-launch it.
+[package.metadata.android]
+package = "com.ampy.companion"
+apk_name = "ampy-companion"
+build_targets = ["aarch64-linux-android", "armv7-linux-androideabi"]
+strip = "strip"
+# Launcher icon mipmaps (Ampy98 idle frame), generated alongside the
+# tray/exe icons from ui/assets/ampy/ampy98/idle.png.
+resources = "android-res"
+
+[package.metadata.android.sdk]
+min_sdk_version = 26
+target_sdk_version = 34
+
+[package.metadata.android.application]
+label = "Ampy Companion"
+icon = "@mipmap/ic_launcher"
+
+# Loopback socket to the adb-reverse tunnel; landscape-only by design (the
+# centerpiece layout is built for a desk-mounted screen); keep awake.
+[[package.metadata.android.uses_permission]]
+name = "android.permission.INTERNET"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.WAKE_LOCK"
+
+[package.metadata.android.application.activity]
+orientation = "landscape"
+# Handle rotation/resize in-process: recreating the activity would re-enter
+# android_main, and winit cannot build a second event loop (RecreationAttempt).
+config_changes = "orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
+theme = "@android:style/Theme.NoTitleBar.Fullscreen"
+
+# Release signing for `cargo apk build --release`. The keystore is a self-signed
+# sideload key kept OUT of git (see .gitignore); generate your own with the
+# keytool command in docs/BUILDING_ANDROID.md. The password here is harmless
+# without the (gitignored) keystore file.
+[package.metadata.android.signing.release]
+path = "ampy-release.keystore"
+keystore_password = "ampycompanion"

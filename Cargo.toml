@@ -1,0 +1,60 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/sensors",
+    "crates/driver-client",
+    "crates/ui",
+    "crates/app",
+    "crates/viewer",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.77"
+authors = ["Ampy Team"]
+license = "MIT"
+repository = "https://github.com/HSScodes/ampy"
+
+[workspace.dependencies]
+# Cross-crate shared deps. Concrete versions are resolved on first build.
+anyhow = "1"
+thiserror = "1"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+dirs = "5"
+clap = { version = "4", features = ["derive"] }
+log = "0.4"
+env_logger = "0.11"
+
+# Windows / platform
+windows = "0.58"
+windows-sys = "0.59"
+
+# Sensors
+nvml-wrapper = "0.10"
+
+# Rendering / windowing
+winit = "0.30"
+wgpu = "22"
+tiny-skia = "0.11"
+bytemuck = { version = "1", features = ["derive"] }
+pollster = "0.3"
+# Android companion entry point (winit's Android activity backend).
+android-activity = { version = "0.6", features = ["native-activity"] }
+egui = "0.29"
+egui-wgpu = "0.29"
+egui-winit = "0.29"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Debug builds must stay interactively usable: tiny-skia/fontdue rasterization is
+# 10-30x slower unoptimized. Workspace crates keep opt-level 0 for fast
+# incremental rebuilds.
+[profile.dev.package."*"]
+opt-level = 2

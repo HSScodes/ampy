@@ -1,0 +1,51 @@
+[package]
+name = "ampy"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+default-run = "ampy"
+
+[[bin]]
+name = "ampy"
+path = "src/main.rs"
+
+[dependencies]
+ampy-sensors = { path = "../sensors" }
+ampy-ui = { path = "../ui" }
+# Decodes the embedded Ampy tray/window icons.
+tiny-skia.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+log.workspace = true
+env_logger.workspace = true
+winit.workspace = true
+wgpu.workspace = true
+bytemuck.workspace = true
+pollster.workspace = true
+egui.workspace = true
+egui-wgpu.workspace = true
+egui-winit.workspace = true
+serde.workspace = true
+toml.workspace = true
+dirs.workspace = true
+serde_json = "1"
+base64 = "0.22"
+ed25519-dalek = "2"
+sha2 = "0.10"
+ureq = { version = "2", default-features = false, features = ["tls"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_System_SystemInformation",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Threading",
+    "Win32_System_Services",
+    "Win32_Security",
+] }
+tray-icon = "0.24"
+
+# Embeds the Ampy .ico into the .exe (taskbar/explorer icon).
+[target.'cfg(windows)'.build-dependencies]
+winres = "0.1"

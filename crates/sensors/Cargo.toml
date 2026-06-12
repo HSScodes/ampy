@@ -1,0 +1,43 @@
+[package]
+name = "ampy-sensors"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+thiserror.workspace = true
+log.workspace = true
+serde.workspace = true
+# serde_json backs the companion transport (link.rs) on every target, including
+# Android — it must not be Windows-only.
+serde_json = "1"
+ampy-driver-client = { path = "../driver-client" }
+nvml-wrapper = { workspace = true, optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_System_SystemInformation",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Threading",
+    "Win32_System_Performance",
+    "Win32_Security",
+    # gpu_winperf: DXGI adapter enumeration + video-memory queries.
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+] }
+wmi = { version = "0.14", optional = true }
+ureq = { version = "2", default-features = false, optional = true }
+
+[features]
+default = ["nvidia", "ohm"]
+nvidia = ["dep:nvml-wrapper"]
+# OpenHardwareMonitor/LibreHardwareMonitor temperature fallback (Windows-only),
+# used until the clean signed KMDF driver is installed. Reads the HTTP JSON server
+# (preferred) and the WMI Sensor namespace.
+ohm = ["dep:wmi", "dep:ureq"]
+
+[dev-dependencies]
+env_logger = { workspace = true }

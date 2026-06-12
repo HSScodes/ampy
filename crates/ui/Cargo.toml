@@ -1,0 +1,27 @@
+[package]
+name = "ampy-ui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+ampy-sensors = { path = "../sensors" }
+anyhow.workspace = true
+log.workspace = true
+tiny-skia.workspace = true
+fontdue = "0.9"
+serde.workspace = true
+# winit/wgpu live in the app crate's event loop; this crate stays render-only.
+
+[features]
+default = []
+# Enables Scene::save_png for offscreen visual-diff captures.
+png = []
+
+[dev-dependencies]
+anyhow.workspace = true
+
+[[example]]
+name = "render_samples"
+required-features = ["png"]
